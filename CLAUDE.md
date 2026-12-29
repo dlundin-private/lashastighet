@@ -19,6 +19,7 @@ content.js   parsers for texter.md and ord.md (shared with the check script)
 texter.md    all texts and questions for Läsbanan
 ord.md       the words for Blixtordet and their lookalikes
 fonts/       the fonts (woff2) with their OFL licenses
+CHANGELOG.md release notes, newest first; add an entry for every change players notice
 CNAME        custom domain for GitHub Pages
 .nojekyll    makes GitHub Pages serve the .md files as they are
 scripts/
