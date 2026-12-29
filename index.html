@@ -144,6 +144,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .progwrap{position:relative;height:10px;border-radius:6px;overflow:hidden;margin:-4px 0 16px;border:2px solid var(--line)}
 .progwrap b{display:block;height:100%;width:0;background:var(--sky)}
 
+.steps{display:grid;grid-template-columns:auto 1fr;gap:12px}
+.steps .btn.green{font-size:1.5rem;min-height:72px}
+.steps .btn:disabled{opacity:.4;cursor:default}
+
 .speed{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0}
 .speed .val{font-family:"Fredoka",sans-serif;font-size:2.6rem;font-weight:700;min-width:3ch;text-align:center;line-height:1}
 .speed small{display:block;font-size:.9rem;color:var(--muted);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400}
@@ -172,13 +176,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 const LEVELS = {
   liten: {
-    name: "Liten", ages: "6–8 år", flashStart: 700, wpmStart: 40, chunk: 1
+    name: "Liten", ages: "6–8 år", flashStart: 1500, flashStep: 0.92, wpmStart: 25, chunk: 1, pace: "own"
   },
   mellan: {
-    name: "Mellan", ages: "9–11 år", flashStart: 380, wpmStart: 110, chunk: 1
+    name: "Mellan", ages: "9–11 år", flashStart: 380, flashStep: 0.85, wpmStart: 110, chunk: 1, pace: "auto"
   },
   stor: {
-    name: "Stor", ages: "12+ år", flashStart: 220, wpmStart: 170, chunk: 2
+    name: "Stor", ages: "12+ år", flashStart: 220, flashStep: 0.85, wpmStart: 170, chunk: 2, pace: "auto"
   }
 };
 
@@ -210,6 +214,9 @@ function secs(ms){ return (ms / 1000).toFixed(2).replace(".", ",") + " s"; }
 function today(){ const d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
 function yesterday(){ const d = new Date(Date.now() - 864e5); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
 function animalFor(wpm){ let idx = 0; ANIMALS.forEach((a, i) => { if (wpm >= a[0]) idx = i; }); return idx; }
+// "own": each word stays until the child taps. "auto": words advance at the chosen speed.
+function paceOf(p){ return p.pace || LEVELS[p.level].pace; }
+function speedStep(wpm){ return wpm < 60 ? 5 : 10; }
 function starStr(n){ let s = ""; for (let i = 0; i < 3; i++) s += i < n ? "★" : '<span class="off">★</span>'; return s; }
 
 function award(p, stars){
@@ -307,7 +314,7 @@ function renderHome(){
     <div class="games">
       <button class="game read" data-act="read">
         <span class="ic">📖</span><h3>Läsbanan</h3>
-        <p>Orden kommer ett i taget i din fart. Svara rätt så går det snabbare nästa gång.</p>
+        <p>${paceOf(p) === "own" ? "Läs ett ord i taget i din egen takt. Du bestämmer när nästa ord kommer." : "Orden kommer ett i taget i din fart. Svara rätt så går det snabbare nästa gång."}</p>
       </button>
       <button class="game flash" data-act="flash">
         <span class="ic">⚡</span><h3>Blixtordet</h3>
@@ -369,8 +376,8 @@ function flashPick(i){
   const btns = document.querySelectorAll("#choices .choice");
   btns.forEach((b, j) => { if (g.opts[j] === g.answer) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
   g.res[g.i] = ok;
-  if (ok) { if (g.best === null || g.ms < g.best) g.best = g.ms; g.ms = Math.max(25, Math.round(g.ms * 0.85)); }
-  else { g.ms = Math.min(1500, Math.round(g.ms * 1.25)); }
+  if (ok) { if (g.best === null || g.ms < g.best) g.best = g.ms; g.ms = Math.max(25, Math.round(g.ms * LEVELS[cur().level].flashStep)); }
+  else { g.ms = Math.min(3000, Math.round(g.ms * 1.25)); }
   document.getElementById("stage").innerHTML = ok ? '<span class="note"><b>Rätt!</b></span>' : `<span class="note">Det var<b>${esc(g.answer)}</b></span>`;
   g.i++;
   flashHud();
@@ -410,19 +417,24 @@ function startRead(){
   save();
   const pool = titles.map((_, i) => i).filter(i => !seen.includes(titles[i]));
   const idx = pool[Math.floor(Math.random() * pool.length)];
-  G = { mode: "read", text: lv.texts[idx], idx, wpm: p.wpm || lv.wpmStart, qi: 0, correct: 0, chunk: lv.chunk };
+  G = { mode: "read", text: lv.texts[idx], idx, wpm: p.wpm || lv.wpmStart, qi: 0, correct: 0, chunk: lv.chunk, pace: paceOf(p) };
   readIntro();
 }
 function readIntro(){
+  const own = G.pace === "own";
   app.innerHTML = `
     <div class="top"><button class="link" data-act="home">Tillbaka</button><span class="muted">Text ${cur().seen[cur().level].length + 1} av ${LEVELS[cur().level].texts.length}</span></div>
     <h1>${esc(G.text.t)}</h1>
-    <p>Orden visas ett i taget mitt på skärmen. Läs noga – efteråt kommer tre frågor.</p>
+    <div class="chips" role="group" aria-label="Takt">
+      <button class="chip" data-act="pace" data-pace="own" aria-pressed="${own}">I min takt</button>
+      <button class="chip" data-act="pace" data-pace="auto" aria-pressed="${!own}">Automatiskt</button>
+    </div>
+    ${own ? `<p>Ordet står kvar tills du trycker. Ta den tid du behöver. Efteråt kommer tre frågor.</p>` : `<p>Orden byts av sig själva mitt på skärmen. Läs noga – efteråt kommer tre frågor.</p>
     <div class="speed">
       <button class="round" data-act="slower" aria-label="Långsammare">−</button>
       <div><div class="val" id="wpm">${G.wpm}</div><small>ord per minut</small></div>
       <button class="round" data-act="faster" aria-label="Snabbare">+</button>
-    </div>
+    </div>`}
     <button class="btn green wide" data-act="go">Starta</button>`;
 }
 function runRead(){
@@ -431,9 +443,11 @@ function runRead(){
   const chunks = [];
   for (let i = 0; i < words.length; i += g.chunk) chunks.push(words.slice(i, i + g.chunk).join(" "));
   app.innerHTML = `
-    <div class="top"><button class="link" data-act="home">Avbryt</button><span class="muted">${g.wpm} ord per minut</span></div>
+    <div class="top"><button class="link" data-act="home">Avbryt</button><span class="muted">${g.pace === "own" ? "I min takt" : g.wpm + " ord per minut"}</span></div>
     <div class="stage" id="stage"></div>
-    <div class="progwrap"><b id="prog"></b></div>`;
+    <div class="progwrap"><b id="prog"></b></div>
+    ${g.pace === "own" ? '<div class="steps"><button class="btn ghost" data-act="prevword">Förra</button><button class="btn green" data-act="nextword">Nästa</button></div>' : ""}`;
+  if (g.pace === "own") return runOwnPace(chunks, words.length);
   const stage = document.getElementById("stage"), prog = document.getElementById("prog");
   let n = 3;
   const count = () => {
@@ -446,11 +460,7 @@ function runRead(){
     if (G !== g) return;
     if (i >= chunks.length) {
       prog.style.width = "100%";
-      // Texten räknas som läst så fort den visats klart, även om frågorna avbryts
-      const pp = cur(), list = pp.seen[pp.level];
-      if (!list.includes(g.text.t)) list.push(g.text.t);
-      save();
-      setTimeout(() => { if (G === g) askQuestion(); }, 500);
+      finishText();
       return;
     }
     const c = chunks[i];
@@ -463,6 +473,34 @@ function runRead(){
     setTimeout(() => step(i + 1), d);
   };
   count();
+}
+// The text counts as read once it has been shown in full, even if the questions are abandoned
+function finishText(){
+  const g = G, p = cur(), list = p.seen[p.level];
+  if (!list.includes(g.text.t)) list.push(g.text.t);
+  save();
+  setTimeout(() => { if (G === g) askQuestion(); }, 500);
+}
+function runOwnPace(chunks, wordCount){
+  const g = G, start = performance.now();
+  let i = 0, shownAt = 0;
+  const show = () => {
+    document.getElementById("stage").innerHTML = `<span class="word">${esc(chunks[i])}</span>`;
+    document.getElementById("prog").style.width = Math.round(100 * (i + 1) / chunks.length) + "%";
+    document.querySelector('[data-act="prevword"]').disabled = i === 0;
+    shownAt = performance.now();
+  };
+  g.move = dir => {
+    // Ignore double taps so no word is skipped by accident
+    if (performance.now() - shownAt < 250) return;
+    if (i + dir < 0) return;
+    if (i + dir < chunks.length) { i += dir; show(); return; }
+    g.move = null;
+    g.wpm = Math.max(1, Math.min(600, Math.round(wordCount * 60000 / (performance.now() - start))));
+    document.querySelectorAll(".steps button").forEach(b => { b.disabled = true; });
+    finishText();
+  };
+  show();
 }
 function askQuestion(){
   const q = G.text.q[G.qi];
@@ -484,24 +522,27 @@ function qPick(i){
   }, ok ? 700 : 1400);
 }
 function endRead(){
-  const p = cur(), g = G, total = g.text.q.length;
+  const p = cur(), g = G, total = g.text.q.length, own = g.pace === "own";
   let next = g.wpm;
   if (g.correct === total) next = Math.round(g.wpm * 1.12);
   else if (g.correct < total - 1) next = Math.round(g.wpm * 0.9);
-  next = Math.max(20, Math.min(600, next));
+  next = Math.max(10, Math.min(600, next));
   let record = false;
-  if (g.correct >= total - 1 && g.wpm > (p.bestWpm || 0)) {
+  // In own pace all answers must be right, so tapping through without reading sets no record
+  const needed = own ? total : total - 1;
+  if (g.correct >= needed && g.wpm > (p.bestWpm || 0)) {
     const before = animalFor(p.bestWpm || 0);
     p.bestWpm = g.wpm; record = true;
     g.newAnimal = animalFor(g.wpm) > before ? ANIMALS[animalFor(g.wpm)] : null;
   }
-  p.wpm = next;
+  if (!own) p.wpm = next;
   const stars = g.correct;
   award(p, stars); save();
   const lines = [`${g.correct} av ${total} rätt på ${g.wpm} ord per minut`];
   if (g.newAnimal) lines.push(`Du är nu en ${g.newAnimal[2].toLowerCase()} ${g.newAnimal[1]}`);
-  lines.push(next > g.wpm ? `Nästa text går snabbare: ${next} ord per minut` : next < g.wpm ? `Nästa text går lite lugnare: ${next} ord per minut` : `Nästa text går i samma fart: ${next} ord per minut`);
-  if (!record && g.correct < total - 1) lines.push("Rekord räknas när du har högst ett fel");
+  if (own) lines.push("Ta den tid du behöver. Det viktiga är att du förstår.");
+  else lines.push(next > g.wpm ? `Nästa text går snabbare: ${next} ord per minut` : next < g.wpm ? `Nästa text går lite lugnare: ${next} ord per minut` : `Nästa text går i samma fart: ${next} ord per minut`);
+  if (!record && g.correct < needed) lines.push(own ? "Rekord räknas när du har alla rätt" : "Rekord räknas när du har högst ett fel");
   showResult({ stars, record, title: g.correct === total ? "Alla rätt!" : g.correct >= total - 1 ? "Snyggt läst!" : "Bra försök!", lines, again: "read" });
 }
 
@@ -542,8 +583,11 @@ document.addEventListener("click", e => {
     case "players": renderPlayers(); break;
     case "home": renderHome(); break;
     case "setlevel": {
-      const p = cur(); p.level = b.dataset.lv;
-      p.wpm = Math.max(p.wpm || 0, 0) ? p.wpm : LEVELS[p.level].wpmStart;
+      const p = cur(), from = LEVELS[p.level], to = LEVELS[b.dataset.lv];
+      p.level = b.dataset.lv;
+      delete p.pace;
+      // Moving down a level must not bring along a speed that is too fast
+      if (to.wpmStart < from.wpmStart) p.wpm = Math.min(p.wpm || to.wpmStart, to.wpmStart);
       p.flashMs = LEVELS[p.level].flashStart;
       save(); renderHome(); break;
     }
@@ -554,14 +598,21 @@ document.addEventListener("click", e => {
     case "flash": startFlash(); break;
     case "fpick": flashPick(+b.dataset.i); break;
     case "read": startRead(); break;
-    case "slower": G.wpm = Math.max(20, G.wpm - 10); document.getElementById("wpm").textContent = G.wpm; break;
-    case "faster": G.wpm = Math.min(600, G.wpm + 10); document.getElementById("wpm").textContent = G.wpm; break;
+    case "pace": cur().pace = G.pace = b.dataset.pace; save(); readIntro(); break;
+    case "nextword": if (G && G.move) G.move(1); break;
+    case "prevword": if (G && G.move) G.move(-1); break;
+    case "slower": G.wpm = Math.max(10, G.wpm - speedStep(G.wpm - 1)); document.getElementById("wpm").textContent = G.wpm; break;
+    case "faster": G.wpm = Math.min(600, G.wpm + speedStep(G.wpm)); document.getElementById("wpm").textContent = G.wpm; break;
     case "go": runRead(); break;
     case "qpick": qPick(+b.dataset.i); break;
   }
 });
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") { if (e.key === "Enter") document.querySelector('[data-act="add"]').click(); return; }
+  if (G && G.move) {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (dir && !e.repeat) G.move(dir);
+  }
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= 4) { const btn = document.querySelectorAll("#choices .choice")[n - 1]; if (btn) btn.click(); }
 });

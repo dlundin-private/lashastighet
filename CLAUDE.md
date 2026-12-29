@@ -1,63 +1,71 @@
 # Läsfart
 
-Ett webbspel som tränar barn att läsa snabbare, med bibehållen förståelse. Hobbyprojekt. Spelet är på svenska och riktar sig till barn mellan 6 och 13 år.
+A web game that trains children to read faster while keeping their comprehension. Hobby project. The game is in Swedish and aimed at children aged 6 to 13. Code comments, docs and commits are in English.
 
-## Principer som inte ska ändras utan att fråga
+## Principles not to change without asking
 
-- Ingen reklam, inga köp och ingen pay-to-win. Belöningarna (stjärnor, djurstegen, dagar i rad) får bara bygga på hur barnet faktiskt läser.
-- Inga konton och ingen server. Framsteg sparas i webbläsarens localStorage under nyckeln `lasfart-v1`.
-- Ingen byggprocess. Filerna i roten publiceras exakt som de är.
-- Inget laddas externt. Typsnitten Atkinson Hyperlegible och Fredoka ligger i `fonts/` (SIL OFL, licenstexten bredvid) och laddas via `@font-face` i `index.html`. Länka inte till Google Fonts, det skickar besökarens IP-adress till Google.
-- Förståelsen styr farten. I Läsbanan får nästa text högre fart bara när barnet svarar rätt på frågorna.
+- No ads, no purchases, no pay-to-win. Rewards (stars, the animal ladder, days in a row) may only be based on how the child actually reads.
+- No accounts and no server. Progress is stored in the browser's localStorage under the key `lasfart-v1`.
+- No build step. The files in the root are published exactly as they are.
+- Nothing is loaded from other sites. The fonts Atkinson Hyperlegible and Fredoka are in `fonts/` (SIL OFL, license texts alongside) and loaded with `@font-face` in `index.html`. Do not link to Google Fonts, it sends the visitor's IP address to Google.
+- Comprehension controls speed. In Läsbanan the next text only gets faster when the child answers the questions correctly.
+- The youngest are never rushed. Children who are still decoding read in their own pace by default.
 
-## Struktur
+## Structure
 
 ```
-index.html   spelet: HTML, CSS och JS i en fil
-content.js   parsrar för texter.md och ord.md (delas med kontrollskriptet)
-texter.md    alla texter och frågor till Läsbanan
-ord.md       orden till Blixtordet och deras snarlika ord
-fonts/       typsnitten (woff2) med sina OFL-licenser
-CNAME        egen domän för GitHub Pages
-.nojekyll    gör att GitHub Pages serverar .md-filerna som de är
+index.html   the game: HTML, CSS and JS in one file
+content.js   parsers for texter.md and ord.md (shared with the check script)
+texter.md    all texts and questions for Läsbanan
+ord.md       the words for Blixtordet and their lookalikes
+fonts/       the fonts (woff2) with their OFL licenses
+CNAME        custom domain for GitHub Pages
+.nojekyll    makes GitHub Pages serve the .md files as they are
 scripts/
-  check-content.js   kontrollerar innehållsfilerna
-.github/workflows/check.yml   kör kontrollskriptet vid push och pull request
+  check-content.js   checks the content files
+.github/workflows/check.yml   runs the check script on push and pull request
 ```
 
-## Spellägen
+## Game modes
 
-**Läsbanan.** En text visas ett ord i taget (två ord i taget på nivå Stor) i en vald fart i ord per minut. Därefter kommer tre flervalsfrågor. Med alla rätt höjs farten med 12 % till nästa gång, med ett fel står den still och med fler fel sänks den med 10 %. Rekord räknas när barnet har högst ett fel. Texterna väljs slumpvis bland dem spelaren inte har läst, och lästa texter sparas per nivå med sin rubrik i `seen`. En text räknas som läst när den har visats färdigt. När alla är lästa börjar banken om, men den senast lästa texten kommer aldrig två gånger i rad.
+**Läsbanan.** A text is shown one word at a time (two at a time on level Stor), followed by three multiple-choice questions. There are two paces, chosen before the text starts and saved per player in `pace`:
 
-**Blixtordet.** Ett ord visas mycket kort mellan ett fixeringskors och en mask. Barnet väljer sedan rätt ord bland fyra. Visningstiden blir 15 % kortare efter rätt svar och 25 % längre efter fel. Felalternativen är i första hand snarlika riktiga ord från `ord.md`. Ungefär var tredje gång byts ett av dem mot en automatiskt genererad felstavning av rätt ord.
+- *I min takt* (`own`, default on Liten): each word stays until the child taps Nästa, and Förra goes back one word. The speed is measured but never forced. A record requires all answers right, so tapping through without reading does not pay off. Taps within 250 ms are ignored.
+- *Automatiskt* (`auto`, default on Mellan and Stor): words advance at a chosen speed in words per minute. All right raises the speed by 12 % for the next text, one wrong keeps it, more wrong lowers it by 10 %. A record requires at most one wrong answer.
 
-**Djurstegen.** Rekordet i ord per minut avgör vilket djur barnet är, från snigel (0) via sköldpadda (40), kanin (70), räv (110), häst (160) och gepard (220) till pilgrimsfalk (300).
+Changing level resets the pace to the level's default. Moving down a level also caps the speed at that level's starting speed.
 
-## Innehållsfilerna
+Texts are picked at random among those the player has not read, and read texts are saved per level by title in `seen`. A text counts as read once it has been shown in full. When all are read the bank starts over, but the most recently read text never comes twice in a row.
 
-Formaten beskrivs överst i varje fil. Viktigast är att i `texter.md` kommer det rätta svaret alltid först bland alternativen, och att rubrikerna måste vara unika inom en nivå eftersom lästa texter sparas med rubrik.
+**Blixtordet.** A word is shown briefly between a fixation cross and a mask. The child then picks the right word out of four. The display time gets shorter after a right answer (15 %, but 8 % on Liten) and 25 % longer after a wrong one, up to 3 seconds. Liten starts at 1.5 seconds. The wrong options are primarily similar real words from `ord.md`. About every third time one of them is replaced by a generated misspelling of the right word.
 
-Krav på nytt innehåll:
-- Korrekt svensk stavning och grammatik. Läs igenom allt efter stavfel innan du committar, eftersom spelet lär barn läsa.
-- Fakta ska stämma. Hellre ”ungefär” och ”omkring” än exakta siffror som är osäkra.
-- Ungefär hälften fakta och hälften berättelser, med något som gör texten intressant eller lite spännande.
-- Ungefärlig längd: Liten 30–45 ord, Mellan 60–90 ord, Stor 90–130 ord.
-- Frågorna ska gå att svara på utifrån texten, och felalternativen ska vara rimliga men tydligt fel.
-- I `ord.md` ska de snarlika orden vara riktiga ord som barn känner igen. Inga svordomar eller olämpliga ord.
-- Svenska citattecken (” ”) och tankstreck (–) i text som barnen läser.
+**The animal ladder.** The record in words per minute decides which animal the child is, from snail (0) via tortoise (40), rabbit (70), fox (110), horse (160) and cheetah (220) to peregrine falcon (300).
 
-Kör `node scripts/check-content.js` efter varje ändring i innehållet.
+## Content files
 
-## Köra lokalt
+The formats are described at the top of each file. Most important: in `texter.md` the correct answer always comes first among the options, and titles must be unique within a level because read texts are saved by title.
+
+Requirements for new content:
+- Correct Swedish spelling and grammar. Proofread everything before committing, since the game teaches children to read.
+- Facts must be right. Prefer ”ungefär” and ”omkring” to exact figures that are uncertain.
+- About half facts and half stories, with something that makes the text interesting or a little exciting.
+- Approximate length: Liten 30–45 words, Mellan 60–90 words, Stor 90–130 words.
+- The questions must be answerable from the text, and the wrong options plausible but clearly wrong.
+- In `ord.md` the lookalikes must be real words that children recognise. No swearing or unsuitable words.
+- Swedish quotation marks (” ”) and en dashes (–) in text that children read.
+
+Run `node scripts/check-content.js` after every content change.
+
+## Running locally
 
 ```
 npx serve .
 ```
 
-Kör kommandot i repots rot (eller valfri annan statisk server, t.ex. `python3 -m http.server`). Sidan måste köras via en server, eftersom den hämtar `texter.md` och `ord.md` med fetch. Att öppna `index.html` direkt som fil fungerar inte.
+Run it in the repo root (or use any other static server, such as `python3 -m http.server`). The page needs a server because it fetches `texter.md` and `ord.md`. Opening `index.html` directly as a file does not work.
 
-## Publicering
+## Publishing
 
-GitHub Pages publicerar grenen `main` från roten. En push till `main` är live efter någon minut på https://lashastighet.chandler.se (filen `CNAME`, DNS-posten pekar på `dlundin-private.github.io`). Den gamla adressen dlundin-private.github.io/lashastighet/ skickas vidare dit. Samtidigt körs kontrollskriptet i GitHub Actions. Ett fel där stoppar inte publiceringen, så kör `node scripts/check-content.js` innan du pushar.
+GitHub Pages publishes the `main` branch from the root. A push to `main` is live after a minute or so at https://lashastighet.chandler.se (the `CNAME` file; the DNS record points to `dlundin-private.github.io`). The old address dlundin-private.github.io/lashastighet/ redirects there. The check script runs in GitHub Actions at the same time. A failure there does not stop publishing, so run `node scripts/check-content.js` before pushing.
 
-Sparningen i `localStorage` hör ihop med domänen. Byt inte domän, då börjar alla spelare om från noll.
+Saved progress in `localStorage` belongs to the domain. Do not change domain, or every player starts over.
