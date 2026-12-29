@@ -328,6 +328,22 @@ Ali och Sam bygger en koja i skogen. De använder pinnar, granris och en gammal 
 - Vad händer plötsligt? | Det börjar regna | Det börjar snöa | En hund kommer | Kojan ramlar
 - Vad äter de i kojan? | Mackor | Bullar | Äpplen | Korv
 
+## Maskrosen
+
+Maskrosen är gul och lyser i gräset. När den har blommat blir den en vit boll av frön. Varje frö har en liten fallskärm. Blås på bollen! Då flyger fröna iväg. Där de landar kan nya maskrosor växa.
+
+- Vilken färg har maskrosen när den blommar? | Gul | Blå | Röd | Lila
+- Vad har varje frö? | En liten fallskärm | Två ögon | En lång svans | Ett hårt skal
+- Vad händer när du blåser på bollen? | Fröna flyger iväg | Bollen blir gul | Det börjar regna | Bollen växer
+
+## Trumman
+
+Slå på en trumma. Då skakar skinnet snabbt upp och ner. Skinnet får luften att skaka också. Så kommer ljudet fram till ditt öra. En stor trumma låter ofta mörkt. En liten trumma låter ofta ljust.
+
+- Vad händer med skinnet när du slår på trumman? | Det skakar | Det blir blött | Det byter färg | Det lossnar
+- Vad mer får skinnet att skaka? | Luften | Golvet | Taket | Stolen
+- Hur låter ofta en stor trumma? | Mörkt | Ljust | Som en fågel | Inte alls
+
 # Mellan (9–11 år)
 
 ## Bina
@@ -650,6 +666,22 @@ Under idrotten skulle två lagkaptener välja lag. Ludvig blev som vanligt vald 
 - Vad gjorde Ludvig i matchen? | Passade fram till målet | Gjorde tre mål | Räddade en straff | Blev utvisad
 - Vad lovade kaptenen? | Att välja Ludvig först nästa gång | Att träna med Ludvig | Att byta lag | Att Ludvig fick bli kapten
 
+## Skriften man läser med fingrarna
+
+När Louis Braille var tre år skadade han ögat i sin pappas verkstad i Frankrike, och senare blev han helt blind. I skolan fick han känna på stora, upphöjda bokstäver, men det gick väldigt långsamt att läsa så. Därför hittade han på ett eget system med högst sex upphöjda prickar för varje tecken. Han var bara femton år när det var nästan klart. I dag används punktskrift över hela världen, bland annat på medicinförpackningar.
+
+- Var skadade Louis ögat? | I sin pappas verkstad | I skolan | På en båt | I skogen
+- Hur många prickar har ett tecken som mest? | Sex | Tio | Tre | Tjugo
+- Vad var problemet med de upphöjda bokstäverna? | De gick långsamt att läsa | De var för små | De gick lätt sönder | De var för dyra
+
+## Klassrådet
+
+Klassen hade sålt fika och skulle bestämma vad pengarna skulle gå till. Hälften ville åka till badhuset och hälften ville köpa nya bollar. Diskussionen blev högljudd, tills Samira räckte upp handen. ”Är det någon som vet vad badet kostar?” frågade hon. Det var det ingen som gjorde. Läraren ringde och fick veta att det var halva priset på onsdagar. Då räckte pengarna till både badet och två bollar. När de röstade räckte alla upp handen.
+
+- Hur hade klassen fått pengarna? | De hade sålt fika | De hade vunnit en tävling | De hade tvättat bilar | De hade fått dem av rektorn
+- Vilken dag var badet billigare? | Onsdag | Måndag | Fredag | Lördag
+- Hur slutade omröstningen? | Alla var överens | Badhuset förlorade | Det blev oavgjort | Ingen ville rösta
+
 # Stor (12+ år)
 
 ## Skogens nätverk
@@ -971,3 +1003,19 @@ När tränaren gjorde Nils till kapten i innebandylaget trodde han att det handl
 - Vilken sport spelade laget? | Innebandy | Fotboll | Ishockey | Handboll
 - Vad sa tränaren att en kapten gör? | Får andra att växa | Gör flest mål | Bestämmer allt | Tar alla straffar
 - Vem fick slå straffen i nästa match? | Den yngsta i laget | Nils | Tränaren | Målvakten
+
+## Kampen om rösträtten
+
+I början av 1900-talet fick svenska kvinnor inte rösta i riksdagsvalen. Många tyckte att det var orättvist, och runt om i landet bildades föreningar som krävde en förändring. De höll möten, skrev artiklar och samlade in över 350 000 underskrifter. Ändå dröjde det till 1921 innan kvinnor kunde rösta i ett riksdagsval för första gången. I samma val blev fem kvinnor invalda i riksdagen, där det tidigare bara hade suttit män. Alla vuxna fick ändå inte rösta. Den som var helt beroende av fattigvård eller satt i fängelse saknade fortfarande rösträtt. Sådana regler togs bort steg för steg under de följande årtiondena.
+
+- Vilket år kunde kvinnor rösta i ett riksdagsval för första gången? | 1921 | 1821 | 1950 | 1971
+- Hur många kvinnor valdes in i riksdagen i det valet? | Fem | Femtio | Ingen | Hälften av alla
+- Vilka saknade fortfarande rösträtt? | De som satt i fängelse | De som bodde på landet | De som var över femtio år | De som arbetade i fabrik
+
+## Kolonilotten
+
+Edvin hade lovat att vattna tomaterna på mormors kolonilott i tre veckor, men redan den femte dagen hängde bladen. Han vattnade ännu mer, och då blev de gula. På lotten bredvid arbetade en äldre man som hette Farid. Han stack ner ett finger i jorden och skakade på huvudet. ”De drunknar”, sa han. ”Rötterna behöver luft också.” Farid berättade att han hade lärt sig odla tomater av sin far när han var liten. Edvin lät jorden torka i några dagar, och långsamt reste sig bladen igen. När mormor kom hem stod en skål med röda tomater på trappan. Hälften var från hennes egen lott och hälften från Farids.
+
+- Varför hängde tomatplantornas blad? | De hade fått för mycket vatten | De hade fått för lite vatten | Det hade varit frost | Sniglar hade ätit på dem
+- Vem hade lärt Farid att odla tomater? | Hans far | Edvins mormor | En lärare | Han hade läst en bok
+- Vad stod på trappan när mormor kom hem? | En skål med tomater | En vattenkanna | En blomma | Ett brev från Farid
